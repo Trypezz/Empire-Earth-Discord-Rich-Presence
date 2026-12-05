@@ -6,9 +6,24 @@ The build it knows is the Steam Gold Edition `EE-AOC.exe`, 6278504 bytes. A diff
 
 How the reads work is in [DeepDive.md](DeepDive.md).
 
+#### What it looks like
+
+| In Menu                                             | Active Now (This is what your friends will see)          |
+| --------------------------------------------------- | -------------------------------------------------------- |
+| <img src="screens/EE-Discord-Menu.png" width="400"> | <img src="screens/EE-Discord-ActiveNow.png" width="400"> |
+
+| Without Civilization                                 | With Civilization                                      |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| <img src="screens/EE-Discord-NoCiv.png" width="400"> | <img src="screens/EE-Discord-WithCiv.png" width="400"> |
+
 ## INFO
 
 This is currently linux only. I will try to make it cross-plattform if I get the time and motivation for it.
+
+## Known Issues
+
+- Currently there is no support for custom civilizations to be displayed
+- Obviously no Windows support (might work on that in the future)
 
 ## Build
 
@@ -22,15 +37,10 @@ That writes `ee-discord` in this directory. The binary is not part of the source
 
 Discord has to be open first. The desktop app, not a browser tab.
 
-Point Steam's launch options at the binary you just built:
+Point Steam's launch options at the binary you just built, and leave the game folder alone:
 
 ```
 "/path/to/EE_Discord/ee-discord" %command%
-```
-
-If you decided to put the binary into the games directory `your/path/to/steamapps/common/Empire Earth Gold Edition/Empire Earth - The Art of Conquest` you can just do:
-```
-./ee-discord %command%
 ```
 
 Start the game from Steam. The program starts the game, talks to Discord, and exits when the game does.
