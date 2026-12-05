@@ -1,0 +1,10 @@
+*
+!*/
+
+!/.gitignore
+!/Makefile
+!/README.md
+!/DeepDive.md
+!/LICENSE
+!/src/
+!/src/**
