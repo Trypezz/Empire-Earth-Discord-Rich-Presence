@@ -1,5 +1,18 @@
-#include "log.h"
+/*
+ * Empire Earth Discord Rich Presence
+ * Copyright (C) 2026 Trypezz
+ *
+ * This file is part of Empire Earth Discord Rich Presence.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * See the LICENSE file for the full text.
+ */
 
+#include "log.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -48,8 +61,9 @@ void log_line(const char *fmt, ...) {
   va_end(ap);
 
   localtime_r(&now, &tm);
-  snprintf(line, sizeof line, "%04d-%02d-%02d %02d:%02d:%02d %s\n", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
-           tm.tm_hour, tm.tm_min, tm.tm_sec, msg);
+  snprintf(line, sizeof line, "%04d-%02d-%02d %02d:%02d:%02d %s\n",
+           tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min,
+           tm.tm_sec, msg);
   fputs(line, stderr);
   if (g_file) {
     fputs(line, g_file);

@@ -1,7 +1,19 @@
+/*
+ * Empire Earth Discord Rich Presence
+ * Copyright (C) 2026 Trypezz
+ *
+ * This file is part of Empire Earth Discord Rich Presence.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * See the LICENSE file for the full text.
+ */
+
 #include "discord.h"
-
 #include "log.h"
-
 #include <errno.h>
 #include <poll.h>
 #include <stdint.h>
@@ -152,13 +164,15 @@ int discord_connect(const char *client_id) {
     discord_close();
     return 0;
   }
-  if (!read_exact(hdr, 8, 2000) || hdr[1] > sizeof payload || (hdr[1] && !read_exact(payload, hdr[1], 2000))) {
+  if (!read_exact(hdr, 8, 2000) || hdr[1] > sizeof payload ||
+      (hdr[1] && !read_exact(payload, hdr[1], 2000))) {
     log_line("Discord handshake read failed");
     discord_close();
     return 0;
   }
   if (hdr[0] == OP_CLOSE) {
-    log_line("Discord rejected the handshake. The built-in application id was refused.");
+    log_line("Discord rejected the handshake. The built-in application id was "
+             "refused.");
     discord_close();
     return 0;
   }
@@ -178,7 +192,8 @@ static void pump(void) {
   }
   uint32_t hdr[2];
   char payload[2048];
-  if (!read_exact(hdr, 8, 200) || hdr[1] > sizeof payload || (hdr[1] && !read_exact(payload, hdr[1], 200))) {
+  if (!read_exact(hdr, 8, 200) || hdr[1] > sizeof payload ||
+      (hdr[1] && !read_exact(payload, hdr[1], 200))) {
     return;
   }
   if (hdr[0] == OP_PING) {
@@ -222,7 +237,8 @@ void discord_set(const EeSnapshot *snap, int pid, long long started) {
   if (!snap || g_fd < 0) {
     return;
   }
-  if (g_sent && strcmp(g_sent_details, snap->details) == 0 && strcmp(g_sent_state, snap->state_line) == 0 &&
+  if (g_sent && strcmp(g_sent_details, snap->details) == 0 &&
+      strcmp(g_sent_state, snap->state_line) == 0 &&
       strcmp(g_sent_image, snap->small_image) == 0) {
     return;
   }
@@ -236,30 +252,42 @@ void discord_set(const EeSnapshot *snap, int pid, long long started) {
   json_escape(image, sizeof image, snap->small_image);
   g_nonce++;
   if (state[0] && image[0]) {
-    n = snprintf(json, sizeof json,
-                 "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":%d,\"activity\":{"
-                 "\"details\":\"%s\",\"state\":\"%s\",\"timestamps\":{\"start\":%lld},"
-                 "\"assets\":{\"large_image\":\"logo\",\"large_text\":\"Empire Earth: The Art of Conquest\","
-                 "\"small_image\":\"%s\",\"small_text\":\"%s\"}}}}",
-                 g_nonce, pid > 0 ? pid : (int)getpid(), details, state, started, image, details);
+    n = snprintf(
+        json, sizeof json,
+        "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":%d,"
+        "\"activity\":{"
+        "\"details\":\"%s\",\"state\":\"%s\",\"timestamps\":{\"start\":%lld},"
+        "\"assets\":{\"large_image\":\"logo\",\"large_text\":\"Empire Earth: "
+        "The Art of Conquest\","
+        "\"small_image\":\"%s\",\"small_text\":\"%s\"}}}}",
+        g_nonce, pid > 0 ? pid : (int)getpid(), details, state, started, image,
+        details);
   } else if (state[0]) {
-    n = snprintf(json, sizeof json,
-                 "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":%d,\"activity\":{"
-                 "\"details\":\"%s\",\"state\":\"%s\",\"timestamps\":{\"start\":%lld},"
-                 "\"assets\":{\"large_image\":\"logo\",\"large_text\":\"Empire Earth: The Art of Conquest\"}}}}",
-                 g_nonce, pid > 0 ? pid : (int)getpid(), details, state, started);
+    n = snprintf(
+        json, sizeof json,
+        "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":%d,"
+        "\"activity\":{"
+        "\"details\":\"%s\",\"state\":\"%s\",\"timestamps\":{\"start\":%lld},"
+        "\"assets\":{\"large_image\":\"logo\",\"large_text\":\"Empire Earth: "
+        "The Art of Conquest\"}}}}",
+        g_nonce, pid > 0 ? pid : (int)getpid(), details, state, started);
   } else if (image[0]) {
     n = snprintf(json, sizeof json,
-                 "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":%d,\"activity\":{"
+                 "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":"
+                 "%d,\"activity\":{"
                  "\"details\":\"%s\",\"timestamps\":{\"start\":%lld},"
-                 "\"assets\":{\"large_image\":\"logo\",\"large_text\":\"Empire Earth: The Art of Conquest\","
+                 "\"assets\":{\"large_image\":\"logo\",\"large_text\":\"Empire "
+                 "Earth: The Art of Conquest\","
                  "\"small_image\":\"%s\",\"small_text\":\"%s\"}}}}",
-                 g_nonce, pid > 0 ? pid : (int)getpid(), details, started, image, details);
+                 g_nonce, pid > 0 ? pid : (int)getpid(), details, started,
+                 image, details);
   } else {
     n = snprintf(json, sizeof json,
-                 "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":%d,\"activity\":{"
+                 "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":"
+                 "%d,\"activity\":{"
                  "\"details\":\"%s\",\"timestamps\":{\"start\":%lld},"
-                 "\"assets\":{\"large_image\":\"logo\",\"large_text\":\"Empire Earth: The Art of Conquest\"}}}}",
+                 "\"assets\":{\"large_image\":\"logo\",\"large_text\":\"Empire "
+                 "Earth: The Art of Conquest\"}}}}",
                  g_nonce, pid > 0 ? pid : (int)getpid(), details, started);
   }
   if (n < 0 || n >= (int)sizeof json) {
@@ -275,7 +303,8 @@ void discord_set(const EeSnapshot *snap, int pid, long long started) {
   snprintf(g_sent_image, sizeof g_sent_image, "%s", snap->small_image);
   g_sent = 1;
   g_last_send = now;
-  log_line("presence: %s%s%s", snap->details, snap->state_line[0] ? " | " : "", snap->state_line);
+  log_line("presence: %s%s%s", snap->details, snap->state_line[0] ? " | " : "",
+           snap->state_line);
 }
 
 void discord_clear(int pid) {
@@ -284,8 +313,9 @@ void discord_clear(int pid) {
     return;
   }
   g_nonce++;
-  snprintf(json, sizeof json, "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":%d}}", g_nonce,
-           pid > 0 ? pid : (int)getpid());
+  snprintf(json, sizeof json,
+           "{\"cmd\":\"SET_ACTIVITY\",\"nonce\":\"%u\",\"args\":{\"pid\":%d}}",
+           g_nonce, pid > 0 ? pid : (int)getpid());
   write_frame(OP_FRAME, json);
   g_sent = 0;
   log_line("presence cleared");

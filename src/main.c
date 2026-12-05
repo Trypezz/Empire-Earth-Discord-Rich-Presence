@@ -1,4 +1,18 @@
 /*
+ * Empire Earth Discord Rich Presence
+ * Copyright (C) 2026 Trypezz
+ *
+ * This file is part of Empire Earth Discord Rich Presence.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * See the LICENSE file for the full text.
+ */
+
+/*
  * Empire Earth Discord presence, Linux.
  * Talks to the desktop client's unix socket. It does not run inside Proton.
  */
@@ -6,7 +20,6 @@
 #include "discord.h"
 #include "log.h"
 #include "state.h"
-
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -38,7 +51,8 @@ static int spawn_game(char **argv) {
   if (pid == 0) {
     setpgid(0, 0);
     execvp(argv[0], argv);
-    fprintf(stderr, "ee-discord: could not start %s: %s\n", argv[0], strerror(errno));
+    fprintf(stderr, "ee-discord: could not start %s: %s\n", argv[0],
+            strerror(errno));
     _exit(127);
   }
   setpgid(pid, pid);
