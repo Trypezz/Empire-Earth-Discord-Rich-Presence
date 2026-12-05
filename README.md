@@ -69,3 +69,5 @@ If the card still says `Empire Earth: The Art of Conquest` and the picture is a 
 ## License
 
 [GNU General Public License v3](LICENSE).
+
+<img align="right" src="https://visitor-badge.laobi.icu/badge?page_id=Trypezz.Empire-Earth-Discord-Rich-Presence&"  />
