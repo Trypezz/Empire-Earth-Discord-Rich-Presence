@@ -22,10 +22,15 @@ That writes `ee-discord` in this directory. The binary is not part of the source
 
 Discord has to be open first. The desktop app, not a browser tab.
 
-Point Steam's launch options at the binary you just built, and leave the game folder alone:
+Point Steam's launch options at the binary you just built:
 
 ```
 "/path/to/EE_Discord/ee-discord" %command%
+```
+
+If you decided to put the binary into the games directory `your/path/to/steamapps/common/Empire Earth Gold Edition/Empire Earth - The Art of Conquest` you can just do:
+```
+./ee-discord %command%
 ```
 
 Start the game from Steam. The program starts the game, talks to Discord, and exits when the game does.
