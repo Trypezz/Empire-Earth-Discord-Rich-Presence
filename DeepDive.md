@@ -56,9 +56,9 @@ The name is only read from the local slot. The computer's object has its own nam
 
 ## Player count
 
-A slot counts if `player+0x9E0` is 1. That flag is 1 on the World dummy and on computer players. On the local human it has been 0. The dummy fills the hole the local player leaves, so a game of you plus one computer still reads as 2. That is a coincidence of this build, not a count of names.
+The count is occupied slots, minus the one named `World`. That dummy sits in the same array as the players. `player+0x9E0` is not the count. It was 1 on the dummy and on some other slots. In a game of you plus one computer, that filter happened to be 2. In a 2v2 it was also 2, which is the number of teams, not the four players.
 
-If that flag stops lining up, the number will be wrong before the age or the civilization is.
+The local slot is still counted if its name is `World`. Nobody else named `World` is.
 
 ## The two lines
 

@@ -14,7 +14,6 @@
 
 #include "state.h"
 #include "log.h"
-#include <ctype.h>
 #include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -28,7 +27,8 @@
  *
  * A match has EEHumanPlayer and EEComputerPlayer objects on the heap.
  * The menu does not. world+0xB84 is the local slot, 0-based, into the
- * pointer array at world+0x74. Slot 0 is a World dummy, not the user.
+ * pointer array at world+0x74. The slot named World is a dummy, not a
+ * player. +0x9E0 is not the player count. In a 2v2 that filter was 2.
  * Civilization is the ASCII name at player+0x48c. Current epoch is the
  * local tech tree's +0x538, 0-based. Age-up writes that and will not
  * move it backwards.
@@ -40,7 +40,7 @@
 #define VT_TECH_OFF (0x00846114u - PREFERRED_BASE)
 #define WORLD_SLOTS 0x74u
 #define WORLD_LOCAL 0xB84u
-#define PLAYER_ACTIVE 0x9E0u
+#define PLAYER_NAME 0x28u
 #define PLAYER_TECH 0x9CCu
 #define PLAYER_CIV 0x48Cu
 #define TECH_EPOCH 0x538u
@@ -438,6 +438,22 @@ static int ascii_name(const unsigned char *buf, size_t n, char *out,
   return chars >= 3 && chars <= 40;
 }
 
+static int is_world_slot(int fd, uint32_t player) {
+  uint32_t ptr = 0;
+  unsigned char buf[32];
+  char name[32];
+  if (!read_u32(fd, (uint64_t)player + PLAYER_NAME, &ptr) || ptr < 0x10000) {
+    return 0;
+  }
+  if (!pread_all(fd, buf, sizeof buf, ptr)) {
+    return 0;
+  }
+  if (!ascii_name(buf, sizeof buf, name, sizeof name)) {
+    return 0;
+  }
+  return same_name(name, "World");
+}
+
 static void read_civ(int fd, uint32_t player, char *civ, size_t civ_cap) {
   uint32_t ptr = 0;
   unsigned char buf[96];
@@ -505,7 +521,6 @@ void state_read(int pid, EeSnapshot *out) {
   read_u32(fd, world + WORLD_LOCAL, &local_index);
   for (i = 0; i < SLOT_COUNT; i++) {
     uint32_t ptr = 0;
-    uint32_t flag = 0;
     uint32_t vt = 0;
     slots[i] = 0;
     if (!read_u32(fd, world + WORLD_SLOTS + (uint32_t)i * 4, &ptr) ||
@@ -516,9 +531,11 @@ void state_read(int pid, EeSnapshot *out) {
       continue;
     }
     slots[i] = ptr;
-    if (read_u32(fd, (uint64_t)ptr + PLAYER_ACTIVE, &flag) && flag == 1) {
-      players++;
+    /* The dummy is named World. A 2v2 has one of those and four players. */
+    if (is_world_slot(fd, ptr) && i != (int)local_index) {
+      continue;
     }
+    players++;
   }
   /* world+0xB84 is already the slot index. The local player is not the active
    * flag. */
